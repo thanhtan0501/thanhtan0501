@@ -24,7 +24,7 @@
 ## <img src="https://user-images.githubusercontent.com/74038190/214375120-7b484054-1907-4c4d-96d9-eb76cd91ee49.gif" width="28" height="28" alt="Coding animation" /> Skills
 
 <p align="center">
-  <img src="https://techstack-generator.vercel.app/react-icon.svg" width="44" height="44" alt="React" />
+  <img src="https://raw.githubusercontent.com/tandpfun/skill-icons/main/icons/React-Dark.svg" width="44" height="44" alt="React" />
   <img src="https://skillicons.dev/icons?i=nextjs" width="44" height="44" alt="Next.js" />
   <img src="https://skillicons.dev/icons?i=tailwind" width="44" height="44" alt="Tailwind CSS" />
   <img src="https://skillicons.dev/icons?i=nodejs" width="44" height="44" alt="Node.js" />
@@ -41,7 +41,7 @@
   <img src="https://skillicons.dev/icons?i=redis" width="44" height="44" alt="Redis" />
   <img src="https://skillicons.dev/icons?i=prisma" width="44" height="44" alt="Prisma" />
   <img src="https://cdn.simpleicons.org/drizzle/C5F74F" width="44" height="44" alt="Drizzle ORM" />
-  <img src="https://techstack-generator.vercel.app/docker-icon.svg" width="44" height="44" alt="Docker" />
+  <img src="https://raw.githubusercontent.com/tandpfun/skill-icons/main/icons/Docker.svg" width="44" height="44" alt="Docker" />
   <img src="https://raw.githubusercontent.com/tandpfun/skill-icons/main/icons/Kubernetes.svg" width="44" height="44" alt="Kubernetes" />
   <img src="https://skillicons.dev/icons?i=aws" width="44" height="44" alt="AWS" />
 </p>

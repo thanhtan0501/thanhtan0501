@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 import datetime as dt
+import urllib.parse
+from unittest import mock
 
-from update_commit_stats import render_stats, summarize_commits
+import update_commit_stats
+from update_commit_stats import collect_commits, render_stats, summarize_commits
 
 
 def fake_commit(sha, timestamp, login="thanhtan0501", parents=None, author_type="User"):
@@ -13,7 +16,55 @@ def fake_commit(sha, timestamp, login="thanhtan0501", parents=None, author_type=
     }
 
 
+def fake_repo(full_name, **flags):
+    return {"name": full_name.split("/")[1], "full_name": full_name, **flags}
+
+
+def test_collection():
+    calls = []
+    repos = {
+        "/users/thanhtan0501/repos": [
+            fake_repo("thanhtan0501/public"),
+            fake_repo("thanhtan0501/hidden", private=True),
+        ],
+        "/orgs/example-org/repos": [
+            fake_repo("example-org/api", private=True),
+            fake_repo("example-org/forked", private=True, fork=True),
+            fake_repo("example-org/old", private=True, archived=True),
+        ],
+        "/orgs/empty-org/repos": [],
+    }
+
+    def fake_api(url, token):
+        path = urllib.parse.urlparse(url).path
+        calls.append((path, token))
+        if path in repos:
+            return repos[path]
+        return [fake_commit(path, "2026-01-01T06:00:00Z")]
+
+    public = ("/repos/thanhtan0501/public/commits", "public-token")
+    private = ("/repos/example-org/api/commits", "stats-token")
+    with mock.patch.object(update_commit_stats, "api_json", fake_api):
+        assert len(collect_commits("thanhtan0501", "public-token")) == 1
+        assert [call for call in calls if call[0].endswith("/commits")] == [public]
+
+        calls.clear()
+        commits = collect_commits("thanhtan0501", "public-token", ["example-org"], "stats-token")
+        assert len(commits) == 2
+        assert [call for call in calls if call[0].endswith("/commits")] == [public, private]
+
+        # Misconfiguration must fail instead of silently publishing partial totals.
+        for orgs, token in ((["example-org"], None), ([], "stats-token"), (["empty-org"], "stats-token")):
+            try:
+                collect_commits("thanhtan0501", "public-token", orgs, token)
+            except ValueError as error:
+                assert "-org" not in str(error)
+            else:
+                raise AssertionError("expected ValueError")
+
+
 def main():
+    test_collection()
     commits = [
         fake_commit("morning", "2026-01-01T00:00:00Z"),  # 07:00 local
         fake_commit("daytime", "2026-01-01T06:00:00Z"),  # 13:00 local

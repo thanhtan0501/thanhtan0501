@@ -155,48 +155,79 @@ def api_json(url: str, token: str | None) -> Any:
         return json.load(response)
 
 
-def collect_commits(username: str, token: str | None, now: dt.datetime | None = None) -> list[dict[str, Any]]:
-    now = now or dt.datetime.now(dt.timezone.utc)
-    since = now - dt.timedelta(days=WINDOW_DAYS)
+def list_repos(path: str, repo_type: str, token: str | None) -> list[dict[str, Any]]:
+    """List non-fork, non-archived repositories for a user or organization."""
     repos: list[dict[str, Any]] = []
     page = 1
     while True:
-        query = urllib.parse.urlencode({"type": "owner", "per_page": 100, "page": page})
-        page_repos = api_json(f"{API_ROOT}/users/{username}/repos?{query}", token)
-        if not page_repos:
-            break
+        query = urllib.parse.urlencode({"type": repo_type, "per_page": 100, "page": page})
+        page_repos = api_json(f"{API_ROOT}/{path}/repos?{query}", token)
         repos.extend(page_repos)
         if len(page_repos) < 100:
             break
         page += 1
+    return [repo for repo in repos if not repo.get("fork") and not repo.get("archived")]
+
+
+def list_commits(
+    full_name: str, username: str, token: str | None, since: dt.datetime, until: dt.datetime
+) -> list[dict[str, Any]]:
+    commits: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        query = urllib.parse.urlencode(
+            {
+                "author": username,
+                "since": since.isoformat().replace("+00:00", "Z"),
+                "until": until.isoformat().replace("+00:00", "Z"),
+                "per_page": 100,
+                "page": page,
+            }
+        )
+        try:
+            page_commits = api_json(f"{API_ROOT}/repos/{full_name}/commits?{query}", token)
+        except urllib.error.HTTPError as error:
+            if error.code != 409:  # 409 means the repository is empty.
+                raise
+            page_commits = []
+        commits.extend(page_commits)
+        if len(page_commits) < 100:
+            break
+        page += 1
+    return commits
+
+
+def collect_commits(
+    username: str,
+    token: str | None,
+    orgs: list[str] | None = None,
+    org_token: str | None = None,
+    now: dt.datetime | None = None,
+) -> list[dict[str, Any]]:
+    """Collect commits from owned public repositories and, optionally, organizations.
+
+    Error messages never name an organization or repository: workflow logs are public.
+    """
+    orgs = orgs or []
+    if bool(orgs) != bool(org_token):
+        raise ValueError("STATS_ORGS and STATS_TOKEN must be set together")
+
+    now = now or dt.datetime.now(dt.timezone.utc)
+    since = now - dt.timedelta(days=WINDOW_DAYS)
+    sources = [
+        (repo["full_name"], token)
+        for repo in list_repos(f"users/{username}", "owner", token)
+        if not repo.get("private")
+    ]
+    for org in orgs:
+        org_repos = list_repos(f"orgs/{urllib.parse.quote(org, safe='')}", "all", org_token)
+        if not org_repos:
+            raise ValueError("STATS_TOKEN cannot see any repository in a configured organization")
+        sources.extend((repo["full_name"], org_token) for repo in org_repos)
 
     commits: list[dict[str, Any]] = []
-    eligible = [repo for repo in repos if not repo.get("fork") and not repo.get("archived") and not repo.get("private")]
-    for repo in eligible:
-        page = 1
-        while True:
-            query = urllib.parse.urlencode(
-                {
-                    "author": username,
-                    "since": since.isoformat().replace("+00:00", "Z"),
-                    "until": now.isoformat().replace("+00:00", "Z"),
-                    "per_page": 100,
-                    "page": page,
-                }
-            )
-            try:
-                page_commits = api_json(f"{API_ROOT}/repos/{username}/{repo['name']}/commits?{query}", token)
-            except urllib.error.HTTPError as error:
-                if error.code == 409:
-                    page_commits = []
-                else:
-                    raise
-            if not page_commits:
-                break
-            commits.extend(page_commits)
-            if len(page_commits) < 100:
-                break
-            page += 1
+    for full_name, source_token in sources:
+        commits.extend(list_commits(full_name, username, source_token, since, now))
     return commits
 
 
@@ -214,7 +245,8 @@ def main() -> None:
     parser.add_argument("--token", default=os.environ.get("GITHUB_TOKEN"))
     args = parser.parse_args()
 
-    commits = collect_commits(args.username, args.token)
+    orgs = [org.strip() for org in os.environ.get("STATS_ORGS", "").split(",") if org.strip()]
+    commits = collect_commits(args.username, args.token, orgs, os.environ.get("STATS_TOKEN"))
     summary = summarize_commits(commits, args.username)
     generated = render_stats(summary)
     original = args.readme.read_text(encoding="utf-8")

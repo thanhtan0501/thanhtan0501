@@ -8,19 +8,25 @@ The repository is public and uses the `main` branch. Keep `README.md` at the rep
 
 The hero is a local copy of the exact static 2000×400 WebP from [Aurorp1g/Aurorp1g](https://github.com/Aurorp1g/Aurorp1g). Its SHA-256 is `574f20aac46633476c6bb029203c98555b5bf7f81210fa69429ec287c9a0b825`. The source repository did not expose license metadata during audit, so the file is retained with that source attribution but should be replaced or removed if reuse permission is not confirmed.
 
-The Skills block is an icon-only gallery across three centered rows (9 / 9 / 8), with no tables, visible labels, or group headings. It features React, Next.js, Tailwind CSS, Node.js, NestJS, Python, C++, Bash, Jest, PostgreSQL, MySQL, MongoDB, Redis, Prisma, Drizzle ORM, Docker, Kubernetes, AWS, Nginx, Jenkins, Linux, GitHub, VS Code, Postman, Figma, and Adobe Photoshop. The icons are served by Skill Icons, Simple Icons and TechStack Generator. Redis appears once. Git, GitHub Actions, TanStack Query, React Hook Form, Zod, Socket.IO, MinIO, and Stripe are intentionally omitted.
+The Skills block is an icon-only gallery across three centered rows (9 / 9 / 8), with no tables, visible labels, or group headings. It features React, Next.js, Tailwind CSS, Node.js, NestJS, Python, C++, Bash, Jest, PostgreSQL, MySQL, MongoDB, Redis, Prisma, Drizzle ORM, Docker, Kubernetes, AWS, Nginx, Jenkins, Linux, GitHub, VS Code, Postman, Figma, and Adobe Photoshop. The icons are served by Skill Icons and Simple Icons. Redis appears once. Git, GitHub Actions, TanStack Query, React Hook Form, Zod, Socket.IO, MinIO, and Stripe are intentionally omitted.
 
 The About Me role line uses the requested Giphy developer animation at https://media.giphy.com/media/WUlplcMpOCEmTGBtBW/giphy.gif (linked rather than copied). The former `assets/typing-cat.gif` is no longer referenced.
 
 ## Commit statistics
 
-`.github/workflows/update-readme-stats.yml` runs every Monday at 02:17 UTC and supports `workflow_dispatch` for manual refreshes. It uses only the repository's built-in `GITHUB_TOKEN` with `contents: write` permission.
+`.github/workflows/update-readme-stats.yml` runs every Monday at 02:17 UTC and supports `workflow_dispatch` for manual refreshes. It uses the repository's built-in `GITHUB_TOKEN` with `contents: write` permission, plus two optional Actions secrets for organization repositories:
+
+- `STATS_ORGS`: comma-separated organization names.
+- `STATS_TOKEN`: a fine-grained personal access token whose resource owner is that organization, with access to the repositories to count and **Contents: Read-only**. A fine-grained token covers one organization only.
+
+Set both or neither. Without them, only public repositories are counted. The run fails, leaving the README unchanged, if only one is set, the token is rejected or expired, or it cannot see any repository in a listed organization. Organization and repository names are kept out of this repository and its public logs; only aggregate counts are published.
 
 The workflow has a repository-level concurrency group so a scheduled run and a manual run cannot commit competing README versions at the same time. It updates only the `START_COMMIT_STATS` / `END_COMMIT_STATS` block, leaving the Skills, summary cards, hero, links, quote, and humour sections untouched.
 
 The generator in `scripts/update_commit_stats.py`:
 
-- Reads public, owned, non-fork, non-archived repositories for `thanhtan0501`.
+- Reads public, owned, non-fork, non-archived repositories for `thanhtan0501`, and non-fork, non-archived repositories (including private ones) of the organizations in `STATS_ORGS`.
+- Counts commits on each repository's default branch only.
 - Uses the rolling five-year window ending at workflow execution time.
 - Includes commits whose GitHub API `author.login` is exactly `thanhtan0501`.
 - Deduplicates commit SHAs, excludes merge commits, and excludes bot authors.
@@ -64,7 +70,6 @@ The available browser session could not provide an authenticated GitHub UI sessi
 ## External services and assets
 
 - `skillicons.dev` renders the static technology icons in the unified Skills gallery.
-- `techstack-generator.vercel.app` renders the animated technology SVGs in the unified Skills gallery.
 - `user-images.githubusercontent.com` and GitHub repository asset URLs from the MIT-licensed Cool GIF collection render the small Skills, time, and weekday heading animations.
 - `cdn.simpleicons.org` renders the white Drizzle icon used for dark-mode contrast.
 - `img.shields.io` renders small technology and profile badges.
