@@ -8,7 +8,7 @@ The repository is public and uses the `main` branch. Keep `README.md` at the rep
 
 The hero is a local copy of the exact static 2000×400 WebP from [Aurorp1g/Aurorp1g](https://github.com/Aurorp1g/Aurorp1g). Its SHA-256 is `574f20aac46633476c6bb029203c98555b5bf7f81210fa69429ec287c9a0b825`. The source repository did not expose license metadata during audit, so the file is retained with that source attribution but should be replaced or removed if reuse permission is not confirmed.
 
-The Skills block is an icon-only gallery across three centered rows (9 / 9 / 8), with no tables, visible labels, or group headings. It features React, Next.js, Tailwind CSS, Node.js, NestJS, Python, C++, Bash, Jest, PostgreSQL, MySQL, MongoDB, Redis, Prisma, Drizzle ORM, Docker, Kubernetes, AWS, Nginx, Jenkins, Linux, GitHub, VS Code, Postman, Figma, and Adobe Photoshop. The icons are served by Skill Icons, Simple Icons and TechStack Generator. Redis appears once. Git, GitHub Actions, TanStack Query, React Hook Form, Zod, Socket.IO, MinIO, and Stripe are intentionally omitted.
+The Skills block is an icon-only gallery across three centered rows (9 / 9 / 8), with no tables, visible labels, or group headings. It features React, Next.js, Tailwind CSS, Node.js, NestJS, Python, C++, Bash, Jest, PostgreSQL, MySQL, MongoDB, Redis, Prisma, Drizzle ORM, Docker, Kubernetes, AWS, Nginx, Jenkins, Linux, GitHub, VS Code, Postman, Figma, and Adobe Photoshop. The icons are served by Skill Icons and Simple Icons. Redis appears once. Git, GitHub Actions, TanStack Query, React Hook Form, Zod, Socket.IO, MinIO, and Stripe are intentionally omitted.
 
 The About Me role line uses the requested Giphy developer animation at https://media.giphy.com/media/WUlplcMpOCEmTGBtBW/giphy.gif (linked rather than copied). The former `assets/typing-cat.gif` is no longer referenced.
 
@@ -70,7 +70,6 @@ The available browser session could not provide an authenticated GitHub UI sessi
 ## External services and assets
 
 - `skillicons.dev` renders the static technology icons in the unified Skills gallery.
-- `techstack-generator.vercel.app` renders the animated technology SVGs in the unified Skills gallery.
 - `user-images.githubusercontent.com` and GitHub repository asset URLs from the MIT-licensed Cool GIF collection render the small Skills, time, and weekday heading animations.
 - `cdn.simpleicons.org` renders the white Drizzle icon used for dark-mode contrast.
 - `img.shields.io` renders small technology and profile badges.
