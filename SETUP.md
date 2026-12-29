@@ -14,13 +14,19 @@ The About Me role line uses the requested Giphy developer animation at https://m
 
 ## Commit statistics
 
-`.github/workflows/update-readme-stats.yml` runs every Monday at 02:17 UTC and supports `workflow_dispatch` for manual refreshes. It uses only the repository's built-in `GITHUB_TOKEN` with `contents: write` permission.
+`.github/workflows/update-readme-stats.yml` runs every Monday at 02:17 UTC and supports `workflow_dispatch` for manual refreshes. It uses the repository's built-in `GITHUB_TOKEN` with `contents: write` permission, plus two optional Actions secrets for organization repositories:
+
+- `STATS_ORGS`: comma-separated organization names.
+- `STATS_TOKEN`: a fine-grained personal access token whose resource owner is that organization, with access to the repositories to count and **Contents: Read-only**. A fine-grained token covers one organization only.
+
+Set both or neither. Without them, only public repositories are counted. The run fails, leaving the README unchanged, if only one is set, the token is rejected or expired, or it cannot see any repository in a listed organization. Organization and repository names are kept out of this repository and its public logs; only aggregate counts are published.
 
 The workflow has a repository-level concurrency group so a scheduled run and a manual run cannot commit competing README versions at the same time. It updates only the `START_COMMIT_STATS` / `END_COMMIT_STATS` block, leaving the Skills, summary cards, hero, links, quote, and humour sections untouched.
 
 The generator in `scripts/update_commit_stats.py`:
 
-- Reads public, owned, non-fork, non-archived repositories for `thanhtan0501`.
+- Reads public, owned, non-fork, non-archived repositories for `thanhtan0501`, and non-fork, non-archived repositories (including private ones) of the organizations in `STATS_ORGS`.
+- Counts commits on each repository's default branch only.
 - Uses the rolling five-year window ending at workflow execution time.
 - Includes commits whose GitHub API `author.login` is exactly `thanhtan0501`.
 - Deduplicates commit SHAs, excludes merge commits, and excludes bot authors.
